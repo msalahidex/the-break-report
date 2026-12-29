@@ -1,10 +1,13 @@
 (function(){
 const $=s=>document.querySelector(s);
-const sb=window.supabase.createClient(window.SB_URL,window.SB_KEY);
+const rm=()=>{try{return localStorage.getItem("tbk_rm")==="1"}catch(e){return false}};
+const st={getItem:k=>{try{return sessionStorage.getItem(k)||localStorage.getItem(k)}catch(e){return null}},setItem:k=>{},removeItem:k=>{try{sessionStorage.removeItem(k);localStorage.removeItem(k)}catch(e){}}};
+st.setItem=(k,v)=>{try{if(rm()){localStorage.setItem(k,v);sessionStorage.removeItem(k)}else{sessionStorage.setItem(k,v);localStorage.removeItem(k)}}catch(e){}};
+const sb=window.supabase.createClient(window.SB_URL,window.SB_KEY,{auth:{storage:st}});
 const L=$("#login"),A=$("#app"),msg=(t,bad)=>{const m=$("#lm");m.style.display=t?"block":"none";m.textContent=t||"";m.style.borderLeftColor=bad?"#c0392b":"#bb8257"};
 let mode="in",started=false;
-function showLogin(m){A.style.display="none";L.style.display="flex";mode="in";$("#lfg").style.display="inline";$("#lback").style.display="none";$("#lt").textContent="Sign in";$("#lpl").style.display="block";$("#le").parentElement.style.display="block";$("#lnw").style.display="none";$("#lb").textContent="Sign in";$("#lp").required=true;msg(m||"",!!m)}
-function showChange(){L.style.display="flex";A.style.display="none";mode="chg";$("#lfg").style.display="none";$("#lback").style.display="inline";$("#lt").textContent="Set your own password";$("#lpl").style.display="none";$("#lp").required=false;$("#le").parentElement.style.display="none";$("#lnw").style.display="block";$("#lb").textContent="Save password and continue";msg("This is your first sign-in. Please choose a new password.")}
+function showLogin(m){A.style.display="none";L.style.display="flex";mode="in";$("#lfg").style.display="inline";$("#lback").style.display="none";$("#lrmw").style.display="block";$("#lt").textContent="Sign in";$("#lpl").style.display="block";$("#le").parentElement.style.display="block";$("#lnw").style.display="none";$("#lb").textContent="Sign in";$("#lp").required=true;msg(m||"",!!m)}
+function showChange(){L.style.display="flex";A.style.display="none";mode="chg";$("#lrmw").style.display="none";$("#lfg").style.display="none";$("#lback").style.display="inline";$("#lt").textContent="Set your own password";$("#lpl").style.display="none";$("#lp").required=false;$("#le").parentElement.style.display="none";$("#lnw").style.display="block";$("#lb").textContent="Save password and continue";msg("This is your first sign-in. Please choose a new password.")}
 
 function showSetup(have){
  A.style.display="none";L.style.display="flex";
@@ -30,7 +33,7 @@ async function load(){
 }
 $("#lf").onsubmit=async e=>{e.preventDefault();const b=$("#lb");b.disabled=true;
  try{
- if(mode=="in"){const {error}=await sb.auth.signInWithPassword({email:$("#le").value.trim().toLowerCase(),password:$("#lp").value});if(error)msg("Wrong email or password.",true);else{$("#lp").value="";await load()}}
+ if(mode=="in"){try{localStorage.setItem("tbk_rm",$("#lrm").checked?"1":"0")}catch(e){}const {error}=await sb.auth.signInWithPassword({email:$("#le").value.trim().toLowerCase(),password:$("#lp").value});if(error)msg("Wrong email or password.",true);else{$("#lp").value="";await load()}}
  else{const a=$("#ln1").value,c=$("#ln2").value;if(a.length<8)msg("Use at least 8 characters.",true);else if(a=="123456"||a!=c)msg(a=="123456"?"Choose a different password.":"The two passwords do not match.",true);
   else{const {error}=await sb.auth.updateUser({password:a});const same=error&&/different from the old/i.test(error.message);if(error&&!same)msg(error.message,true);else{const r=await sb.rpc("mark_password_changed");if(r.error)msg("Password saved, but could not finish setup: "+r.error.message,true);else{$("#ln1").value=$("#ln2").value="";await load()}}}}
  }finally{b.disabled=false}};
