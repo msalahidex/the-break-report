@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>The Break — Financial Report</title>
+<meta name="claude:search" content="Executive financial report website for The Break restaurant in Riyadh: daily sales by day, purchases, monthly P&L and YTD, Foodics sales analysis (indoor/outdoor, payments, categories), menu engineering with a month selector, forecast and breakeven. Tabbed dashboard in SAR, updated monthly.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light;--bg:#faf7f3;--card:#fff;--ink:#1a1a1a;--mut:#6e655d;--line:#e9e1d8;--navy:#1a1a1a;--acc:#bb8257;--pos:#1a7f4b;--neg:#c0392b;--c1:#1a1a1a;--c2:#bb8257;--c3:#6b4a33;--c4:#d8c0a8;--c5:#8a8178}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:#fff;color:var(--ink);padding:10px 20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border-bottom:3px solid var(--acc)}
+header .brand{display:flex;align-items:center;gap:16px}header img{height:64px;display:block}
+header h1{font-size:17px;margin:0;font-weight:600;letter-spacing:.02em}header small{color:var(--mut)}
+nav{display:flex;gap:4px;flex-wrap:wrap;padding:10px 20px 0}nav button{border:0;background:transparent;color:var(--mut);padding:9px 14px;border-radius:8px 8px 0 0;font:inherit;cursor:pointer;border-bottom:3px solid transparent}
+nav button.on{color:var(--ink);font-weight:600;border-bottom-color:var(--acc);background:var(--card)}
+main{padding:16px 20px 40px;max-width:1280px;margin:0 auto}section{display:none}section.on{display:block}
+.row{display:grid;gap:14px;margin-bottom:14px}.k4{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}.g2{grid-template-columns:repeat(auto-fit,minmax(420px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}
+.card h3{margin:0 0 8px;font-size:13px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+.kpi .v{font-size:24px;font-weight:700}.kpi .d{font-size:12px;color:var(--mut)}.pos{color:var(--pos)}.neg{color:var(--neg)}
+table{border-collapse:collapse;width:100%;font-size:12.5px}th,td{padding:5px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left}
+th{color:var(--mut);font-weight:600;position:sticky;top:0;background:var(--card)}tr.tot td{font-weight:700;border-top:2px solid var(--line)}tr.sub td{font-weight:600}
+.scroll{overflow:auto;max-height:560px}.ctl{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+button{font:inherit;padding:5px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer}nav button{padding:9px 14px}button:hover{border-color:var(--acc)}select,input{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+.note{font-size:12px;color:var(--mut);background:var(--card);border-left:3px solid var(--c2);padding:8px 12px;border-radius:4px;margin:10px 0}
+.cv{position:relative;height:300px}.cv.tall{height:420px}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;color:#fff}
+table.pt td:nth-child(2),table.pt th:nth-child(2),table.pt td:nth-child(3),table.pt th:nth-child(3){text-align:left}table.us td:nth-child(n+2):nth-child(-n+4),table.us th:nth-child(n+2):nth-child(-n+4){text-align:left}table.tl td:nth-child(2),table.tl th:nth-child(2){text-align:left}[dir=auto]{unicode-bidi:plaintext}
+</style></head><body>
+<div id="login" style="display:none;min-height:100vh;align-items:center;justify-content:center;background:var(--bg)"><form id="lf" class="card" style="width:min(380px,92vw);padding:28px"><img src="logo.jpg" alt="The Break" style="height:90px;display:block;margin:0 auto 14px"><h3 id="lt" style="text-align:center;font-size:15px;color:var(--ink);text-transform:none">Sign in</h3><div id="lm" class="note" style="display:none"></div><label>Email<br><input id="le" type="email" autocomplete="username" style="width:100%" required></label><br><br><label id="lpl">Password<br><input id="lp" type="password" autocomplete="current-password" style="width:100%" required></label><div id="lnw" style="display:none"><label>New password (min. 8 characters)<br><input id="ln1" type="password" autocomplete="new-password" style="width:100%"></label><br><br><label>Repeat new password<br><input id="ln2" type="password" autocomplete="new-password" style="width:100%"></label></div><br><button id="lb" style="width:100%;background:var(--acc);color:#fff;border-color:var(--acc);padding:9px">Sign in</button></form></div>
+<div id="app" style="display:none"><header><div class="brand"><img src="logo.jpg" alt="The Break — It's about time"><div><h1>Financial Report</h1><small id="asof"></small></div></div>
+<div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center"><label>View <select id="gv"><option value="m">Single month</option><option value="t">Trend (all months)</option></select></label><label>Month <select id="gm"></select></label><button id="so">Sign out</button></div></header>
+<nav id="tabs"></nav>
+<main>
+<section id="s-ov"></section><section id="s-pl"></section><section id="s-dy"></section><section id="s-pu"></section><section id="s-st"></section><section id="s-sa"></section><section id="s-me"></section><section id="s-fc"></section>
+</main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="auth.js"></script>
+</body></html>
