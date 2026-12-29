@@ -3,8 +3,8 @@ const $=s=>document.querySelector(s);
 const sb=window.supabase.createClient(window.SB_URL,window.SB_KEY);
 const L=$("#login"),A=$("#app"),msg=(t,bad)=>{const m=$("#lm");m.style.display=t?"block":"none";m.textContent=t||"";m.style.borderLeftColor=bad?"#c0392b":"#bb8257"};
 let mode="in",started=false;
-function showLogin(m){A.style.display="none";L.style.display="flex";mode="in";$("#lt").textContent="Sign in";$("#lpl").style.display="block";$("#le").parentElement.style.display="block";$("#lnw").style.display="none";$("#lb").textContent="Sign in";$("#lp").required=true;msg(m||"",!!m)}
-function showChange(){L.style.display="flex";A.style.display="none";mode="chg";$("#lt").textContent="Set your own password";$("#lpl").style.display="none";$("#lp").required=false;$("#le").parentElement.style.display="none";$("#lnw").style.display="block";$("#lb").textContent="Save password and continue";msg("This is your first sign-in. Please choose a new password.")}
+function showLogin(m){A.style.display="none";L.style.display="flex";mode="in";$("#lfg").style.display="inline";$("#lback").style.display="none";$("#lt").textContent="Sign in";$("#lpl").style.display="block";$("#le").parentElement.style.display="block";$("#lnw").style.display="none";$("#lb").textContent="Sign in";$("#lp").required=true;msg(m||"",!!m)}
+function showChange(){L.style.display="flex";A.style.display="none";mode="chg";$("#lfg").style.display="none";$("#lback").style.display="inline";$("#lt").textContent="Set your own password";$("#lpl").style.display="none";$("#lp").required=false;$("#le").parentElement.style.display="none";$("#lnw").style.display="block";$("#lb").textContent="Save password and continue";msg("This is your first sign-in. Please choose a new password.")}
 
 function showSetup(have){
  A.style.display="none";L.style.display="flex";
@@ -32,8 +32,10 @@ $("#lf").onsubmit=async e=>{e.preventDefault();const b=$("#lb");b.disabled=true;
  try{
  if(mode=="in"){const {error}=await sb.auth.signInWithPassword({email:$("#le").value.trim().toLowerCase(),password:$("#lp").value});if(error)msg("Wrong email or password.",true);else{$("#lp").value="";await load()}}
  else{const a=$("#ln1").value,c=$("#ln2").value;if(a.length<8)msg("Use at least 8 characters.",true);else if(a=="123456"||a!=c)msg(a=="123456"?"Choose a different password.":"The two passwords do not match.",true);
-  else{const {error}=await sb.auth.updateUser({password:a});if(error)msg(error.message,true);else{await sb.rpc("mark_password_changed");$("#ln1").value=$("#ln2").value="";await load()}}}
+  else{const {error}=await sb.auth.updateUser({password:a});const same=error&&/different from the old/i.test(error.message);if(error&&!same)msg(error.message,true);else{const r=await sb.rpc("mark_password_changed");if(r.error)msg("Password saved, but could not finish setup: "+r.error.message,true);else{$("#ln1").value=$("#ln2").value="";await load()}}}}
  }finally{b.disabled=false}};
+$("#lfg").onclick=e=>{e.preventDefault();msg("To reset your password, contact the Finance Department (m.salah@idex.sa). Your password will be set to a temporary one and you will choose a new password at your next sign-in.")};
+$("#lback").onclick=async e=>{e.preventDefault();await sb.auth.signOut();location.reload()};
 $("#so").onclick=async()=>{await sb.auth.signOut();location.reload()};
 load();
 })();
